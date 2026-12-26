@@ -747,7 +747,6 @@ render();
     buyUrl: 'https://gumroad.com/l/luzaug', // VICE.HUB PRO — Full Access (HK23Hub)
     price: '$4.99',
   };
-  const RUN_TOKEN = 'hk23-run-9x';
 
   let PRO = lsGet('vicehub-pro', null); // {key, at} once activated
 
@@ -790,7 +789,7 @@ render();
       + '<span style="font-size:10px;color:var(--muted)">'+esc(m.day||'')+(m.source?' · '+esc(m.source):'')+'</span></div>'
       + '<h3 style="font-size:15px;margin:2px 0 6px">'+esc(it.name)+'</h3>'
       + '<p style="font-size:12px;line-height:1.7;color:#cfc7e2">'+esc(it.summary||'')+'</p>'
-      + (m.url && !blurred ? '<a href="'+esc(m.url)+'" target="_blank" rel="noopener" style="font-size:10px;color:var(--cyan);letter-spacing:1px">FUENTE →</a>' : '')
+      + (/^https?:\/\//i.test(m.url||'') && !blurred ? '<a href="'+esc(m.url)+'" target="_blank" rel="noopener" style="font-size:10px;color:var(--cyan);letter-spacing:1px">FUENTE →</a>' : '')
       + '</div>';
   }
   async function renderIntel(){
@@ -875,7 +874,7 @@ render();
       if (!q) { out.textContent = 'Type a question first.'; return; }
       out.textContent = '🧠 The Insider is thinking…';
       try {
-        const r = await fetch('/api/run', { method:'POST', headers:{'content-type':'application/json','x-run-token':RUN_TOKEN}, body: JSON.stringify({ action:'agent', agent:'gta6', input:q }) });
+        const r = await fetch('/api/run', { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ action:'agent', agent:'gta6', input:q }) });
         const j = await r.json();
         out.textContent = j.ok ? j.text : ('⚠ ' + (j.error || 'failed'));
       } catch(e){ out.textContent = '⚠ Network error.'; }
