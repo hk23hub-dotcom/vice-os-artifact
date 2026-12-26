@@ -161,7 +161,7 @@ const CIRUGIA = [
   { n: 'título', re: /<title>[^<]*<\/title>/, poner: '<title>UNIVERSE OS — PLANTILLA</title>', min: 1, max: 1 },
   { n: 'proyectos del mapa → 4 mundos + 2 por llenar', re: /const PROJECTS = \[[\s\S]*?\n\];/, poner: PROYECTOS_PLANTILLA, min: 1, max: 1 },
   { n: 'códigos de acceso → uno de demostración', re: /const CODES=\{[^}]*\};/,
-    poner: "const CODES={ 'DEMO23':'socio' };   // plantilla: define aquí tus códigos y su nivel", min: 1, max: 1 },
+    poner: "const CODES={ 'd412b798c7b2bdb74dfb465133a6f3836c943f55b4f52ac399c1733cb55400d4':'socio' };   // plantilla: DEMO23 en SHA-256; define aquí las huellas de tus códigos y su nivel", min: 1, max: 1 },
   { n: 'biblioteca: las colecciones del autor fuera', re: /const ([A-Z_]+)=\[\s*\{ id:'ht-[\s\S]*?\n  \];/,
     poner: (m, v) => `const ${v}=[];   // plantilla: sin las colecciones del autor`, min: 1, max: 1 },
   { n: 'biblioteca: arranca vacía', re: /let BIB=BIB_FALLBACK;/,

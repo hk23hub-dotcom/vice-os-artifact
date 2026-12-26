@@ -213,7 +213,6 @@ const AGENTS=[
  {key:'writer',     nm:'HEYOKA',    role:'copywriter',   col:'#FF3A1F'},
  {key:'aduanero',   nm:'ADUANERO',  role:'realms/privacidad', col:'#FFD200'},
 ];
-const RUN_TOKEN='hk23-run-9x';
 
 const byId=Object.fromEntries(P.map(p=>[p.id,p]));
 const agById=Object.fromEntries(AGENTS.map(a=>[a.key,a]));
@@ -247,7 +246,7 @@ async function execTask(taskId){
   toast(`⚡ <b style="color:${ag.col}">${ag.nm}</b> ejecutando: ${esc(t.step).slice(0,60)}…`);
   const ctx=`Proyecto: ${p.nm||t.projNm} (${(TYPES[p.type]||{}).label||''}, estado: ${(ST[p.st]||{}).label||''}). ${p.what||''} Ubicación: ${p.path||''}. Otros pasos pendientes: ${(p.next||[]).join(' | ')}`;
   try{
-    const r=await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json','x-run-token':RUN_TOKEN},
+    const r=await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({action:'agent',agent:t.agent||'strategist',input:t.step,context:ctx})});
     const j=await r.json();
     if(j.ok&&j.text){t.status='done';t.result=j.text;toast(`✅ <b style="color:${ag.col}">${ag.nm}</b> terminó — resultado en Mission Control`, 'ok');}

@@ -5,7 +5,8 @@
 // the intel in Supabase (hk23.entities, meta.kind='gta6-intel') for the page.
 import { generateText } from 'ai';
 
-const TOKEN = process.env.RUN_TOKEN || 'hk23-run-9x';
+// Manual runs need RUN_TOKEN set in Vercel; with it unset, only the cron gets in.
+const TOKEN = process.env.RUN_TOKEN || '';
 const MODEL = process.env.INTEL_MODEL || 'perplexity/sonar';
 const FALLBACK = process.env.RUN_MODEL || 'deepseek/deepseek-v3.2';
 const SB_URL = 'https://iiqhhglgjsbnuihythko.supabase.co/rest/v1';
@@ -49,7 +50,7 @@ export default async function handler(req, res) {
   const isCron = ua.startsWith('vercel-cron');
   // Token ONLY via header (never the query string — that leaks into logs/history).
   const tok = (req.headers['x-run-token'] || '').toString();
-  if (!isCron && tok !== TOKEN) { res.status(401).json({ error: 'no autorizado' }); return; }
+  if (!isCron && !(TOKEN && tok === TOKEN)) { res.status(401).json({ error: 'no autorizado' }); return; }
 
   const day = new Date().toISOString().slice(0, 10);
   // `force` re-runs the billed model + writes DB rows on demand — gate it behind a

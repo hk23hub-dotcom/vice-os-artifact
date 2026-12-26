@@ -60,22 +60,16 @@ centro/
 /assets/website/
 /assets/golfteiner/golfteiner-render-7.png
 /assets/golfteiner/golfteiner-render-8.png
-# assets/house: estas 16 no las usa nadie; las otras 46 sí (performance-lab-brief y vicegolfer-house-complete).
-/assets/house/IMG_9985.png
-/assets/house/IMG_9987.png
-/assets/house/IMG_9988.png
-/assets/house/IMG_9989.png
-/assets/house/IMG_9990.png
-/assets/house/IMG_9991.png
-/assets/house/living-02.jpg
-/assets/house/living-03.jpg
-/assets/house/living-04.jpg
-/assets/house/minigolf-01.jpg
-/assets/house/minigolf-02.jpg
-/assets/house/minigolf-03.jpg
-/assets/house/minigolf-04.jpg
-/assets/house/minigolf-05.jpg
-/assets/house/putting-green-02.jpg
-/assets/house/putting-green-04.jpg
+# assets/house: fotos reales de la casa. Solo las usaban los dos briefs confidenciales de abajo.
+/assets/house/
 # Página suelta sin links desde el sitio (subasta Technotronic 1989).
 /pump-up-the-bid/
+
+# ── Privado: no se publica (sigue en el repo) ──
+# La plantilla se vende en Gumroad: servirla gratis regalaba el producto.
+/universe-template.html
+# Panel interno del ecosistema.
+/command-center.html
+# Briefs marcados CONFIDENTIAL, con fotos reales de la propiedad.
+/performance-lab-brief.html
+/vicegolfer-house-complete.html

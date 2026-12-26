@@ -170,7 +170,6 @@
 </div>
 
 <script>
-  const TOKEN = 'hk23-run-9x';
   const ROLLBIT_REF = '99fc43c8-9082-4694-963f-197eec8452a0';
   function rb(sym){ window.open('https://rollbit.com/trading/' + encodeURIComponent(sym) + '?b=' + ROLLBIT_REF, '_blank', 'noopener'); }
   const fmt = n => (n>=1000? n.toLocaleString('en-US',{maximumFractionDigits:0}) : n.toLocaleString('en-US',{maximumFractionDigits:n>=1?2:6}));
@@ -201,7 +200,7 @@
     bubble(q,'me'); input.value=''; sendBtn.disabled=true;
     const thinking=bubble('· · · analizando (riesgo primero)','ai');
     try{
-      const r=await fetch('/api/run',{ method:'POST', headers:{'Content-Type':'application/json','x-run-token':TOKEN},
+      const r=await fetch('/api/run',{ method:'POST', headers:{'Content-Type':'application/json'},
         body:JSON.stringify({ action:'agent', agent:'futures', input:q }) });
       const j=await r.json();
       thinking.remove();

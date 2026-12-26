@@ -6406,7 +6406,14 @@ var qrcode = function() {
                 set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
 
   // ═══════ GATE — acceso / referidos / leechers ═══════
-  const CODES={ 'HEYOKA23':'obsesionado', 'TAKEN':'obsesionado', 'OWL':'obsesionado', 'SOCIO23':'socio' };
+  // Códigos de acceso guardados como SHA-256: quien abra el HTML no los lee. Para sumar uno,
+  // saca su huella en mayúsculas (printf %s 'TUCODIGO' | shasum -a 256) y agrégala con su nivel.
+  const CODES={ '6a31f21f496c1e98453935b1d122f0821a517e95a79f95964ec93e60df321d03':'obsesionado', '5fff5843c5e7efa794938b7955b2f9ba587d534bae705fbdb74596ee64f37258':'obsesionado', '39dd7cffe4984b27816907b895e61e822a0cc4e6e3d5a685d24ceec1e54c3dad':'obsesionado', '7519292355861d1cb71fa3caa60cf7a0085e1de05a9b31bfa5b8389d47d73fde':'socio' };
+  async function nivelDeCodigo(c){
+    if(!c || !(window.crypto&&crypto.subtle)) return null;
+    try{ const d=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(c));
+      return CODES[Array.from(new Uint8Array(d),b=>b.toString(16).padStart(2,'0')).join('')]||null; }catch(e){ return null; }
+  }
   const GATE={
     tier: store.get('hk23_tier','visita'),
     leech: store.get('hk23_leech',0),
@@ -6429,7 +6436,7 @@ var qrcode = function() {
     const sp=new URLSearchParams(location.search);
     const code=(sp.get('code')||'').toUpperCase();
     if(sp.get('ref') && !GATE.hasAccess()){ GATE.tier='referido'; store.set('hk23_tier','referido'); }
-    if(CODES[code]) { GATE.tier=CODES[code]; store.set('hk23_tier',CODES[code]); }
+    if(code) nivelDeCodigo(code).then(t=>{ if(t){ GATE.tier=t; store.set('hk23_tier',t); paintBadge(); } });
   }catch(e){}
   function paintBadge(){
     const b=$('gate-badge'); b.className='t-'+GATE.tier;
@@ -6439,9 +6446,10 @@ var qrcode = function() {
     if(GATE.tier!=='visita') b.classList.add('t-'+GATE.tier);
   }
   $('gate-badge').onclick=()=>$('ov-gate').classList.add('open');
-  $('gate-enter').onclick=()=>{
+  $('gate-enter').onclick=async()=>{
     const c=($('gate-code').value||'').trim().toUpperCase();
-    if(CODES[c]){ GATE.grant(CODES[c]); $('ov-gate').classList.remove('open'); toast('◈ PUERTA ABIERTA — BIENVENIDO, '+CODES[c].toUpperCase()); }
+    const t=await nivelDeCodigo(c);
+    if(t){ GATE.grant(t); $('ov-gate').classList.remove('open'); toast('◈ PUERTA ABIERTA — BIENVENIDO, '+t.toUpperCase()); }
     else { $('gate-code').style.borderColor='#FF3A1F'; setTimeout(()=>$('gate-code').style.borderColor='',700);
       GATE.strike('código inválido: '+c.slice(0,12)); }
   };
@@ -13417,7 +13425,6 @@ addEventListener('DOMContentLoaded', function(){
   };
   window.DASH=DASH;
   // ── ACTION RUNNER: ejecutar agentes de verdad (IA vía /api/run) ──
-  const RUN_TOKEN='hk23-run-9x';
   const AGENTS_UI=[['prioritizer','Priorizador'],['strategist','Estratega'],['writer','Copywriter'],['analyst','Analista']];
   let curAgent='strategist';
   function gatherContext(extra){
@@ -13439,7 +13446,7 @@ addEventListener('DOMContentLoaded', function(){
     pick(a){ curAgent=a; document.querySelectorAll('#ar-agents .ar-agent').forEach((e,i)=>e.classList.toggle('on', AGENTS_UI[i][0]===a)); if(window.ARAgent) ARAgent.setAgent(a); },
     async go(){ const input=(document.getElementById('ar-input').value||'').trim(), out=document.getElementById('ar-out'), btn=document.getElementById('ar-runbtn'); if(!input){ out.textContent='Escribe una tarea primero.'; return; }
       btn.textContent='INVOCANDO…'; btn.disabled=true; out.textContent='⏳ El agente está procesando…'; if(window.ARAgent) ARAgent.setState('think');
-      try{ const hdrs={'Content-Type':'application/json','x-run-token':RUN_TOKEN}; if(window.HK23AUTH&&HK23AUTH.token()) hdrs['Authorization']='Bearer '+HK23AUTH.token();
+      try{ const hdrs={'Content-Type':'application/json'}; if(window.HK23AUTH&&HK23AUTH.token()) hdrs['Authorization']='Bearer '+HK23AUTH.token();
         const r=await fetch('/api/run',{method:'POST',headers:hdrs,body:JSON.stringify({action:'agent',agent:curAgent,input:input,context:RUNNER._ctx||''})}); const j=await r.json(); out.textContent=j.ok?j.text:('⚠️ '+(j.error||'falló')); if(window.ARAgent) ARAgent.setState('speak'); }
       catch(e){ out.textContent='⚠️ Error de red: no hubo conexión con el runner. Prueba de nuevo.'; if(window.ARAgent) ARAgent.setState('idle'); }
       btn.textContent='▶ INVOCAR'; btn.disabled=false; },
@@ -13449,7 +13456,7 @@ addEventListener('DOMContentLoaded', function(){
   window.whiteHoleGenerate = async function(){
     const t=(window.showCmdToast||function(){}); t('⌘ WHITE HOLE — generando idea…', '#ffffff');
     try{
-      const whHdrs={'Content-Type':'application/json','x-run-token':RUN_TOKEN}; if(window.HK23AUTH&&HK23AUTH.token()) whHdrs['Authorization']='Bearer '+HK23AUTH.token();
+      const whHdrs={'Content-Type':'application/json'}; if(window.HK23AUTH&&HK23AUTH.token()) whHdrs['Authorization']='Bearer '+HK23AUTH.token();
       const r=await fetch('/api/run',{method:'POST',headers:whHdrs,body:JSON.stringify({action:'agent',agent:'strategist',input:'Genera UNA idea nueva, concreta y original para el ecosistema HK23. Responde SOLO en una línea con formato: TÍTULO CORTO — descripción breve.',context:gatherContext()})});
       const j=await r.json(); if(!j.ok){ t('⌘ falló: '+(j.error||''), '#ff5b6b'); return; }
       const text=(j.text||'').trim(); const title=(text.split(/—|:|-/)[0]||'IDEA').trim().slice(0,26); const desc=text.slice(0,220);
@@ -13570,12 +13577,12 @@ addEventListener('DOMContentLoaded', function(){
       out.className='dx-out'; out.textContent='…';
       try{
         const r=await fetch('/api/run',{ method:'POST',
-          headers:{'Content-Type':'application/json','x-run-token':'hk23-run-9x'},
+          headers:{'Content-Type':'application/json'},
           body:JSON.stringify({ action:'agent', agent:agSel, prompt:p }) });
         const j=await r.json().catch(()=>({}));
         if(!r.ok){ out.className='dx-out err';
           out.textContent='No corrió. HTTP '+r.status+(j.error?' — '+j.error:'')+
-            (r.status===401?'\n\nEl runner pide sesión o token. Está desplegado, pero no me dejó entrar.':'')+
+            (r.status===401?'\n\nEl runner no me dejó entrar. Está desplegado; prueba con tu sesión iniciada.':'')+
             (r.status===404?'\n\n/api/run no existe en este despliegue.':'');
           return; }
         ultimo=(j.text||j.output||j.result||JSON.stringify(j,null,2));
@@ -14015,7 +14022,7 @@ addEventListener('DOMContentLoaded', function(){
       di('Corriendo…');
       try{
         const r=await fetch('/api/run',{method:'POST',
-          headers:{'Content-Type':'application/json','x-run-token':'hk23-run-9x'},
+          headers:{'Content-Type':'application/json'},
           body:JSON.stringify({action:'agent',agent:job.agente||'prioritizer',prompt:p})});
         const j=await r.json().catch(()=>({}));
         if(!r.ok) return di('No corrió. HTTP '+r.status+(j.error?' — '+j.error:''),1);
@@ -14205,7 +14212,7 @@ addEventListener('DOMContentLoaded', function(){
       if(btn){ btn.disabled=true; btn.textContent='CORRIENDO…'; }
       try{
         const r=await fetch('/api/run',{method:'POST',
-          headers:{'Content-Type':'application/json','x-run-token':'hk23-run-9x'},
+          headers:{'Content-Type':'application/json'},
           body:JSON.stringify({action:'agent',agent:agente,prompt})});
         const j=await r.json().catch(()=>({}));
         if(!r.ok){ out.className='cvx-out err';

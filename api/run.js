@@ -3,7 +3,6 @@
 import { generateText } from 'ai';
 import { parseBody, applyCors, clientIp, rateLimit } from './_lib.js';
 
-const TOKEN = process.env.RUN_TOKEN || 'hk23-run-9x';
 const MODEL = process.env.RUN_MODEL || 'deepseek/deepseek-v3.2';
 const ALLOW = ['echo', 'ask', 'agent'];
 
@@ -42,11 +41,9 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') { res.status(200).end(); return; }
   if (req.method !== 'POST') { res.status(405).json({ error: 'POST only' }); return; }
 
-  const who = await verifyUser(req); // real session first
-  if (!who) {
-    const token = req.headers['x-run-token'] || '';
-    if (token !== TOKEN) { res.status(401).json({ error: 'sesión o token inválido' }); return; }
-  }
+  // Real session first. Without one the caller is a guest: no shared token (a token
+  // written into public HTML was never a secret), only the per-IP limit below.
+  const who = await verifyUser(req);
 
   const parsed = parseBody(req);
   if (!parsed.ok) { res.status(400).json({ error: 'JSON inválido' }); return; }
@@ -58,7 +55,7 @@ export default async function handler(req, res) {
     if (action === 'echo') { res.status(200).json({ ok: true, action, echo: body.args ?? null, ts: Date.now(), who: who ? { id: who.id, tier: who.tier, anon: who.anon } : { guest: true } }); return; }
 
     // Billed path (ask/agent → generateText). Rate-limit per verified user or IP so
-    // the client-embedded guest token can't be looped to burn AI Gateway budget.
+    // guests can't loop it to burn AI Gateway budget.
     const rlKey = who ? ('u:' + who.id) : ('ip:' + clientIp(req));
     const quota = who && !who.anon ? 40 : 12; // signed-in gets more; guests/anon limited
     if (!rateLimit(rlKey, quota, 5 * 60 * 1000)) {
